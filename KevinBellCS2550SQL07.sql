@@ -166,3 +166,34 @@ ORDER BY
     c.subjectdescription;
 
 --7
+SELECT
+    l.building,
+    COUNT(r.studentid) AS numstudents
+FROM
+         registration r
+    INNER JOIN sections sec ON r.sectionid = sec.sectionid
+    INNER JOIN location l ON l.locationid = sec.locationid
+GROUP BY
+    l.building
+HAVING
+    COUNT(r.studentid) = (
+        SELECT
+            MIN(numstudents)
+        FROM
+            (
+                SELECT
+                    COUNT(r.studentid) AS numstudents
+                FROM
+                         registration r
+                    INNER JOIN sections sec ON r.sectionid = sec.sectionid
+                    INNER JOIN location l ON l.locationid = sec.locationid
+                GROUP BY
+                    l.building
+                ORDER BY
+                    COUNT(r.sectionid)
+            )
+    )
+ORDER BY
+    COUNT(r.sectionid);
+
+--8
