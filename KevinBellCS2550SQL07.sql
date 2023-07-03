@@ -32,3 +32,22 @@ ORDER BY
     professor.firstname;
 
 --2
+SELECT
+    students.firstname                                      AS firstname,
+    students.lastname                                       AS lastname,
+    to_char(students.admissiondate, 'Mon DD YYYY HH:MI AM') AS admitdate
+FROM
+    students
+WHERE
+        to_char(admissiondate, 'Mon YYYY') = 'Aug 2015'
+    AND students.tuitionbalance > (
+        SELECT
+            AVG(tuitionbalance)
+        FROM
+            students
+    )
+ORDER BY
+    students.lastname,
+    students.firstname;
+
+--3
