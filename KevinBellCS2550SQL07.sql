@@ -51,3 +51,32 @@ ORDER BY
     students.firstname;
 
 --3
+WITH student_counts AS (
+    SELECT
+        COUNT(DISTINCT students.studentid) AS numstudents,
+        city,
+        state
+    FROM
+             registration
+        INNER JOIN students ON registration.studentid = students.studentid
+    GROUP BY
+        city,
+        state
+)
+SELECT
+    city,
+    state,
+    numstudents
+FROM
+    student_counts
+WHERE
+    numstudents = (
+        SELECT
+            MAX(numstudents)
+        FROM
+            student_counts
+    )
+ORDER BY
+    numstudents DESC;
+
+--4
