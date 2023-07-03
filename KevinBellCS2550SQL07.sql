@@ -106,3 +106,29 @@ ORDER BY
     courses.coursenumber;
 
 --5
+SELECT
+    s.studentid,
+    s.firstname,
+    s.lastname,
+    COUNT(s.studentid)
+FROM
+         students s
+    INNER JOIN registration r ON s.studentid = r.studentid
+    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+WHERE
+        c.subjectcode = 'CS'
+    AND c.coursenumber = 1400
+GROUP BY
+    s.studentid,
+    s.firstname,
+    s.lastname,
+    c.coursenumber,
+    c.subjectcode
+HAVING
+    COUNT(s.studentid) >= 2
+ORDER BY
+    s.lastname,
+    s.firstname;
+
+--6
