@@ -201,27 +201,26 @@ SELECT
     s.firstname,
     s.lastname,
     c.courseid,
-    c.subjectcode AS subj,
-    c.coursenumber AS cours,
-    TO_CHAR(sec.sectionstartdate, 'Mon DD YYYY HH:MI AM') AS sectime
+    c.subjectcode                                         AS subj,
+    c.coursenumber                                        AS cours,
+    to_char(sec.sectionstartdate, 'Mon DD YYYY HH:MI AM') AS sectime
 FROM
          students s
     INNER JOIN registration r ON s.studentid = r.studentid
     INNER JOIN sections     sec ON sec.sectionid = r.sectionid
     INNER JOIN courses      c ON c.courseid = sec.courseid
 WHERE
-    EXISTS (
+    c.courseid IN (
         SELECT
-            1
+            sec2.courseid
         FROM
             sections sec2
         WHERE
-                sec2.courseid = c.courseid
-            AND TO_CHAR(sec2.sectionstartdate, 'HH24:MI:SS') = '11:30:00'
+            to_char(sec2.sectionstartdate, 'HH24:MI:SS') = '11:30:00'
     )
 ORDER BY
     s.lastname,
-     s.firstname,
+    s.firstname,
     c.courseid,
     sec.sectionstartdate;
 
