@@ -131,7 +131,7 @@ ORDER BY
     s.lastname,
     s.firstname;
 
---6 this is not quite right
+--6 
 SELECT
     c.subjectcode        AS subj,
     c.subjectdescription AS subjectdescription,
@@ -145,13 +145,13 @@ GROUP BY
     c.subjectcode,
     c.subjectdescription
 HAVING
-    COUNT(DISTINCT s.studentid) = (
+    COUNT(s.studentid) = (
         SELECT
             MIN(numstudents)
         FROM
             (
                 SELECT
-                    COUNT(DISTINCT s.studentid) AS numstudents
+                    COUNT(s.studentid) AS numstudents
                 FROM
                          students s
                     INNER JOIN registration r ON s.studentid = r.studentid
