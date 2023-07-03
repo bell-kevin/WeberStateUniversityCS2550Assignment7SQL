@@ -131,4 +131,38 @@ ORDER BY
     s.lastname,
     s.firstname;
 
---6
+--6 this is not quite right
+SELECT
+    c.subjectcode        AS subj,
+    c.subjectdescription AS subjectdescription,
+    COUNT(s.studentid)   AS numstudents
+FROM
+         students s
+    INNER JOIN registration r ON s.studentid = r.studentid
+    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+GROUP BY
+    c.subjectcode,
+    c.subjectdescription
+HAVING
+    COUNT(DISTINCT s.studentid) = (
+        SELECT
+            MIN(numstudents)
+        FROM
+            (
+                SELECT
+                    COUNT(DISTINCT s.studentid) AS numstudents
+                FROM
+                         students s
+                    INNER JOIN registration r ON s.studentid = r.studentid
+                    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+                    INNER JOIN courses      c ON c.courseid = sec.courseid
+                GROUP BY
+                    c.subjectcode,
+                    c.subjectdescription
+            )
+    )
+ORDER BY
+    c.subjectdescription;
+
+--7
