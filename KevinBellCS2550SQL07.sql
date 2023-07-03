@@ -80,3 +80,29 @@ ORDER BY
     numstudents DESC;
 
 --4
+SELECT
+    professor.professorid,
+    professor.firstname,
+    professor.lastname,
+    sections.sectionid,
+    courses.subjectcode,
+    courses.coursenumber
+FROM
+         professor
+    INNER JOIN sections ON professor.professorid = sections.professorid
+    INNER JOIN courses ON sections.courseid = courses.courseid
+WHERE
+        courses.subjectcode = 'WEB'
+    AND sections.capacity = (
+        SELECT
+            MAX(capacity)
+        FROM
+                 sections
+            INNER JOIN courses ON sections.courseid = courses.courseid
+        WHERE
+            courses.subjectcode = 'WEB'
+    )
+ORDER BY
+    courses.coursenumber;
+
+--5
