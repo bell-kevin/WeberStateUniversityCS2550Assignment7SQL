@@ -225,5 +225,75 @@ ORDER BY
     sec.sectionstartdate;
 
 --9
+SELECT
+    s.firstname,
+    s.lastname,
+    s.streetaddress,
+    s.city,
+    s.state AS st,
+    s.tuitionbalance
+FROM
+    students s
+WHERE
+    s.tuitionbalance = (
+        SELECT
+            MIN(s2.tuitionbalance)
+        FROM
+            students s2
+    )
+ORDER BY
+    s.lastname,
+    s.firstname;
 
---10
+--10 
+SELECT
+    firstname,
+    lastname,
+    city,
+    state AS st
+FROM
+    students
+WHERE
+        to_char(admissiondate, 'Mon') = (
+            SELECT
+                month
+            FROM
+                (
+                    SELECT
+                        SUM(tuitionbalance)            AS sum_tuition,
+                        to_char(admissiondate, 'Mon')  AS month,
+                        to_char(admissiondate, 'YYYY') AS year
+                    FROM
+                        students
+                    GROUP BY
+                        to_char(admissiondate, 'Mon'),
+                        to_char(admissiondate, 'YYYY')
+                    ORDER BY
+                        SUM(tuitionbalance) DESC
+                )
+            WHERE
+                ROWNUM = 1
+        )
+    AND to_char(admissiondate, 'YYYY') = (
+        SELECT
+            year
+        FROM
+            (
+                SELECT
+                    SUM(tuitionbalance)            AS sum_tuition,
+                    to_char(admissiondate, 'Mon')  AS month,
+                    to_char(admissiondate, 'YYYY') AS year
+                FROM
+                    students
+                GROUP BY
+                    to_char(admissiondate, 'Mon'),
+                    to_char(admissiondate, 'YYYY')
+                ORDER BY
+                    SUM(tuitionbalance) DESC
+            )
+        WHERE
+            ROWNUM = 1
+    )
+ORDER BY
+    lastname,
+    firstname;
