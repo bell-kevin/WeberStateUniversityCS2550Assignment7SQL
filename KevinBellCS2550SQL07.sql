@@ -240,45 +240,34 @@ SELECT
 FROM
     students
 WHERE
-        to_char(admissiondate, 'Mon') = (
-            SELECT
-                month
-            FROM
-                (
-                    SELECT
-                        SUM(tuitionbalance)            AS sum_tuition,
-                        to_char(admissiondate, 'Mon')  AS month,
-                        to_char(admissiondate, 'YYYY') AS year
-                    FROM
-                        students
-                    GROUP BY
-                        to_char(admissiondate, 'Mon'),
-                        to_char(admissiondate, 'YYYY')
-                    ORDER BY
-                        SUM(tuitionbalance) DESC
-                )
-            WHERE
-                ROWNUM = 1
-        )
-    AND to_char(admissiondate, 'YYYY') = (
+    to_char(admissiondate, 'YYYY MON') = (
         SELECT
-            year
+            "Mon_Year"
         FROM
             (
                 SELECT
-                    SUM(tuitionbalance)            AS sum_tuition,
-                    to_char(admissiondate, 'Mon')  AS month,
-                    to_char(admissiondate, 'YYYY') AS year
+                    SUM(tuitionbalance),
+                    to_char(admissiondate, 'YYYY MON') AS "Mon_Year"
                 FROM
                     students
                 GROUP BY
-                    to_char(admissiondate, 'Mon'),
-                    to_char(admissiondate, 'YYYY')
-                ORDER BY
-                    SUM(tuitionbalance) DESC
+                    to_char(admissiondate, 'YYYY MON')
+                HAVING
+                    SUM(tuitionbalance) = (
+                        SELECT
+                            MAX("total_tuition")
+                        FROM
+                            (
+                                SELECT
+                                    SUM(tuitionbalance) AS "total_tuition",
+                                    to_char(admissiondate, 'YYYY MON')
+                                FROM
+                                    students
+                                GROUP BY
+                                    to_char(admissiondate, 'YYYY MON')
+                            )
+                    )
             )
-        WHERE
-            ROWNUM = 1
     )
 ORDER BY
     lastname,
