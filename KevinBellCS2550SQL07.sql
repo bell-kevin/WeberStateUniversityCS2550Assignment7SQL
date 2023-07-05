@@ -51,12 +51,19 @@ ORDER BY
     students.firstname;
 
 --3
-select count(distinct s.studentid) as "count_studentid", s.city, s.state 
-    from registration r
-    inner join students s on s.studentid = r.studentid
-    group by s.city, s.state
-    order by count(s.studentid) desc
-    FETCH next 1 rows only;
+SELECT
+    COUNT(DISTINCT s.studentid) AS "count_studentid",
+    s.city,
+    s.state
+FROM
+         registration r
+    INNER JOIN students s ON s.studentid = r.studentid
+GROUP BY
+    s.city,
+    s.state
+ORDER BY
+    COUNT(s.studentid) DESC
+FETCH NEXT 1 ROWS ONLY;
 
 --4
 SELECT
